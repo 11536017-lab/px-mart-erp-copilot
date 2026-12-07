@@ -1,0 +1,2463 @@
+{
+  "version": "2.0.0",
+  "source_spreadsheet": "管理資訊系統 (Google Sheets)",
+  "external_master_refs": {
+    "stores.id": {
+      "status": "UNMODELED_EXTERNAL_REF",
+      "description": "多張資料表以 store_id / original_store_id / support_store_id 參照門市，但目前 29 張表尚未定義 stores 主檔。嚴禁 AI 私自發明 stores 欄位，暫以 VARCHAR(64) 字串代碼（如 STORE-TPE-001）儲存並於擴充前先向團隊確認。"
+    },
+    "members.id": {
+      "status": "UNMODELED_EXTERNAL_REF",
+      "description": "sales_orders.member_id（可空）參照全聯福利卡／PX Pay 會員編號，但目前 29 張表尚未定義 members 主檔。嚴禁 AI 私自發明 members 欄位，暫以可空 VARCHAR(64)（如 MEM-000123）儲存。"
+    }
+  },
+  "legacy_deprecated_names": {
+    "inventory_batches": "原版草稿誤用之不存在資料表！正確設計分為 product_batches（批號、效期 expiry_date、進價 unit_cost）與 inventory（門市 store_id、位置 storage_location、現有庫存 quantity）兩張表，以 batch_id 關聯。"
+  },
+  "ddl_creation_order": [
+    "employees",
+    "products",
+    "suppliers",
+    "product_batches",
+    "promotions",
+    "sales_orders",
+    "sales_order_items",
+    "scrap_records",
+    "work_schedules",
+    "attendance_records",
+    "support_records",
+    "salary_records",
+    "purchase_orders",
+    "purchase_order_items",
+    "receiving_records",
+    "inventory",
+    "replenishment_records",
+    "stock_counts",
+    "stock_count_items",
+    "chart_of_accounts",
+    "accounting_periods",
+    "journal_entries",
+    "journal_entry_lines",
+    "sales_payments",
+    "store_daily_closings",
+    "expense_records",
+    "accounts_payable",
+    "accounts_payable_payments",
+    "payroll_payments"
+  ],
+  "modules": {
+    "finance": {
+      "zh_name": "財務",
+      "tables": {
+        "chart_of_accounts": {
+          "zh_name": "會計科目表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "科目編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "account_code",
+              "zh_name": "科目代碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "account_name",
+              "zh_name": "科目名稱",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "account_type",
+              "zh_name": "科目類型（資產／負債／權益／收入／費用）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "ASSET",
+                "LIABILITY",
+                "EQUITY",
+                "REVENUE",
+                "EXPENSE"
+              ]
+            },
+            {
+              "name": "parent_account_id",
+              "zh_name": "上層科目編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "chart_of_accounts.id"
+            },
+            {
+              "name": "normal_balance",
+              "zh_name": "正常餘額方向（借方／貸方）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "DEBIT",
+                "CREDIT"
+              ]
+            },
+            {
+              "name": "is_active",
+              "zh_name": "是否啟用",
+              "sql_type": "BOOLEAN",
+              "ts_type": "boolean",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "accounting_periods": {
+          "zh_name": "會計期間表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "會計期間編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "period_year",
+              "zh_name": "會計年度",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "period_month",
+              "zh_name": "會計月份",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "start_date",
+              "zh_name": "期間開始日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "end_date",
+              "zh_name": "期間結束日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "period_status",
+              "zh_name": "期間狀態（未關帳／已關帳）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "OPEN",
+                "CLOSED"
+              ]
+            },
+            {
+              "name": "closed_by",
+              "zh_name": "關帳員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "closed_at",
+              "zh_name": "關帳時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "journal_entries": {
+          "zh_name": "會計傳票主表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "傳票編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "voucher_no",
+              "zh_name": "傳票號碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "voucher_date",
+              "zh_name": "傳票日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "accounting_period_id",
+              "zh_name": "會計期間編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "accounting_periods.id"
+            },
+            {
+              "name": "store_id",
+              "zh_name": "所屬門市編號（可空，代表總公司）",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "source_type",
+              "zh_name": "來源資料類型（銷售／採購／薪資／費用等）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "SALES",
+                "SCRAP",
+                "PURCHASE",
+                "PAYROLL",
+                "EXPENSE",
+                "DAILY_CLOSING",
+                "STOCK_COUNT",
+                "MANUAL"
+              ]
+            },
+            {
+              "name": "source_id",
+              "zh_name": "來源資料編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "description",
+              "zh_name": "傳票摘要",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "created_by",
+              "zh_name": "建立員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "approved_by",
+              "zh_name": "覆核員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "approved_at",
+              "zh_name": "覆核時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "posting_status",
+              "zh_name": "過帳狀態（草稿／已覆核／已過帳／作廢）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "DRAFT",
+                "APPROVED",
+                "POSTED",
+                "VOID"
+              ]
+            },
+            {
+              "name": "posted_at",
+              "zh_name": "過帳時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "journal_entry_lines": {
+          "zh_name": "會計分錄明細表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "分錄明細編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "journal_entry_id",
+              "zh_name": "傳票編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "journal_entries.id"
+            },
+            {
+              "name": "account_id",
+              "zh_name": "會計科目編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "chart_of_accounts.id"
+            },
+            {
+              "name": "debit_amount",
+              "zh_name": "借方金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "credit_amount",
+              "zh_name": "貸方金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "line_description",
+              "zh_name": "分錄說明",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "sales_payments": {
+          "zh_name": "銷售收款紀錄表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "收款紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "order_id",
+              "zh_name": "銷售訂單編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "sales_orders.id"
+            },
+            {
+              "name": "payment_method",
+              "zh_name": "收款方式（現金／刷卡／電子支付等）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "CASH",
+                "CREDIT_CARD",
+                "PX_PAY",
+                "E_PAYMENT"
+              ]
+            },
+            {
+              "name": "transaction_type",
+              "zh_name": "交易類型（收款／退款）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "PAYMENT",
+                "REFUND"
+              ]
+            },
+            {
+              "name": "amount",
+              "zh_name": "交易金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_status",
+              "zh_name": "收款狀態（成功／失敗／作廢）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "SUCCESS",
+                "FAILED",
+                "VOID"
+              ]
+            },
+            {
+              "name": "transaction_reference",
+              "zh_name": "支付平台或刷卡交易序號",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "paid_at",
+              "zh_name": "收款時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "store_daily_closings": {
+          "zh_name": "門市日結表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "日結編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "business_date",
+              "zh_name": "營業日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "opening_cash_amount",
+              "zh_name": "期初備用金",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "system_cash_amount",
+              "zh_name": "系統應有現金",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "counted_cash_amount",
+              "zh_name": "實際清點現金",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "cash_difference",
+              "zh_name": "現金短溢額（實際減系統應有）",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "system_card_amount",
+              "zh_name": "系統刷卡金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "actual_card_amount",
+              "zh_name": "刷卡機結帳金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "system_e_payment_amount",
+              "zh_name": "系統電子支付金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "actual_e_payment_amount",
+              "zh_name": "電子支付對帳金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "closing_status",
+              "zh_name": "日結狀態（未結帳／已結帳／待覆核）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "OPEN",
+                "PENDING_REVIEW",
+                "CLOSED"
+              ]
+            },
+            {
+              "name": "closed_by",
+              "zh_name": "結帳員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "reviewed_by",
+              "zh_name": "覆核員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "closed_at",
+              "zh_name": "結帳時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "expense_records": {
+          "zh_name": "營業費用紀錄表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "費用紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "費用歸屬門市編號（可空，代表總公司）",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "submitted_by",
+              "zh_name": "申請員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "expense_date",
+              "zh_name": "費用發生日",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "expense_category",
+              "zh_name": "費用類別",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "description",
+              "zh_name": "費用說明",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "amount",
+              "zh_name": "費用金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_method",
+              "zh_name": "付款方式（現金／轉帳／信用卡等）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "CASH",
+                "BANK_TRANSFER",
+                "CREDIT_CARD",
+                "PETTY_CASH"
+              ]
+            },
+            {
+              "name": "receipt_number",
+              "zh_name": "發票或收據號碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "expense_status",
+              "zh_name": "費用狀態（待審／核准／退回／已付款）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "PAID"
+              ]
+            },
+            {
+              "name": "approved_by",
+              "zh_name": "核准員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "paid_at",
+              "zh_name": "實際付款時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "accounts_payable": {
+          "zh_name": "應付帳款主表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "應付帳款編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "supplier_id",
+              "zh_name": "供應商編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "suppliers.id"
+            },
+            {
+              "name": "purchase_order_id",
+              "zh_name": "採購訂單編號（可空）",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "purchase_orders.id"
+            },
+            {
+              "name": "invoice_number",
+              "zh_name": "供應商發票號碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "invoice_date",
+              "zh_name": "發票日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "due_date",
+              "zh_name": "付款到期日",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "invoice_amount",
+              "zh_name": "應付金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payable_status",
+              "zh_name": "付款狀態（未付款／部分付款／已付款／逾期／作廢）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "UNPAID",
+                "PARTIALLY_PAID",
+                "PAID",
+                "OVERDUE",
+                "VOID"
+              ]
+            },
+            {
+              "name": "created_at",
+              "zh_name": "建檔時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "accounts_payable_payments": {
+          "zh_name": "應付帳款付款紀錄表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "付款紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "payable_id",
+              "zh_name": "應付帳款編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "accounts_payable.id"
+            },
+            {
+              "name": "paid_by",
+              "zh_name": "付款經辦員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "payment_date",
+              "zh_name": "付款日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_method",
+              "zh_name": "付款方式（轉帳／支票等）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "BANK_TRANSFER",
+                "CHECK",
+                "CASH"
+              ]
+            },
+            {
+              "name": "paid_amount",
+              "zh_name": "本次付款金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "transaction_reference",
+              "zh_name": "銀行交易或支票號碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "payroll_payments": {
+          "zh_name": "薪資付款紀錄表",
+          "module": "finance",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "薪資付款編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "salary_record_id",
+              "zh_name": "薪資紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "salary_records.id"
+            },
+            {
+              "name": "paid_amount",
+              "zh_name": "本次支付金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_method",
+              "zh_name": "付款方式（轉帳／現金等）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "BANK_TRANSFER",
+                "CASH"
+              ]
+            },
+            {
+              "name": "transaction_reference",
+              "zh_name": "銀行交易序號",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "paid_at",
+              "zh_name": "實際付款時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        }
+      }
+    },
+    "marketing": {
+      "zh_name": "行銷",
+      "tables": {
+        "promotions": {
+          "zh_name": "促銷活動表",
+          "module": "marketing",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "活動編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "zh_name": "活動名稱",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "promo_type",
+              "zh_name": "促銷類型",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "DISCOUNT_RATE",
+                "BOGO",
+                "POINTS_MULTIPLIER"
+              ]
+            },
+            {
+              "name": "discount_value",
+              "zh_name": "折扣數值",
+              "sql_type": "DECIMAL(6,4)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "target_condition",
+              "zh_name": "觸發條件",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "start_date",
+              "zh_name": "活動開始時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "end_date",
+              "zh_name": "活動結束時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "is_active",
+              "zh_name": "是否啟用",
+              "sql_type": "BOOLEAN",
+              "ts_type": "boolean",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "sales_orders": {
+          "zh_name": "銷售訂單主表",
+          "module": "marketing",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "訂單編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "channel",
+              "zh_name": "銷售通路",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "POS_STORE",
+                "PX_GO_DELIVERY"
+              ]
+            },
+            {
+              "name": "member_id",
+              "zh_name": "會員編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "external_ref": "members.id"
+            },
+            {
+              "name": "subtotal_amount",
+              "zh_name": "原價小計",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "discount_amount",
+              "zh_name": "促銷折讓金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "final_amount",
+              "zh_name": "實收總金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "earned_points",
+              "zh_name": "本單贈送福利點數",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "zh_name": "結帳時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "sales_order_items": {
+          "zh_name": "銷售訂單明細表",
+          "module": "marketing",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "明細編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "order_id",
+              "zh_name": "訂單編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "sales_orders.id"
+            },
+            {
+              "name": "product_id",
+              "zh_name": "商品編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "products.id"
+            },
+            {
+              "name": "batch_id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "product_batches.id"
+            },
+            {
+              "name": "quantity",
+              "zh_name": "購買數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "unit_price",
+              "zh_name": "成交單價",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "applied_promo_id",
+              "zh_name": "套用促銷活動編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "promotions.id"
+            }
+          ]
+        },
+        "scrap_records": {
+          "zh_name": "商品報廢單",
+          "module": "marketing",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "報廢單號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "product_id",
+              "zh_name": "商品編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "products.id"
+            },
+            {
+              "name": "batch_id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "product_batches.id"
+            },
+            {
+              "name": "scrap_qty",
+              "zh_name": "報廢數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "cost_loss",
+              "zh_name": "報廢成本損失",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "reason",
+              "zh_name": "報廢原因",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "created_at",
+              "zh_name": "報廢時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        }
+      }
+    },
+    "hr": {
+      "zh_name": "人力",
+      "tables": {
+        "employees": {
+          "zh_name": "員工資訊表",
+          "module": "hr",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "所屬門市",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "name",
+              "zh_name": "員工姓名",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "employee_type",
+              "zh_name": "員工類型（正職/PT）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "FULL_TIME",
+                "PART_TIME"
+              ]
+            },
+            {
+              "name": "department",
+              "zh_name": "所屬部門",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "phone",
+              "zh_name": "聯絡電話",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "hire_date",
+              "zh_name": "到職日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "employment_status",
+              "zh_name": "在職狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "ACTIVE",
+                "ON_LEAVE",
+                "RESIGNED"
+              ]
+            },
+            {
+              "name": "skills",
+              "zh_name": "能力資格",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "work_schedules": {
+          "zh_name": "員工排班表",
+          "module": "hr",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "排班編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "store_id",
+              "zh_name": "當日排班門市",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "work_date",
+              "zh_name": "排班日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "shift_type",
+              "zh_name": "班別（早班／晚班）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "MORNING",
+                "EVENING"
+              ]
+            },
+            {
+              "name": "start_time",
+              "zh_name": "預計上班時間",
+              "sql_type": "TIME",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "end_time",
+              "zh_name": "預計下班時間",
+              "sql_type": "TIME",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "department",
+              "zh_name": "排班部門",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "attendance_records": {
+          "zh_name": "出勤紀錄表",
+          "module": "hr",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "出勤編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "schedule_id",
+              "zh_name": "排班編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "work_schedules.id"
+            },
+            {
+              "name": "clock_in",
+              "zh_name": "實際上班時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "clock_out",
+              "zh_name": "實際下班時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "actual_work_hours",
+              "zh_name": "實際工作時數",
+              "sql_type": "DECIMAL(6,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "overtime_hours",
+              "zh_name": "加班時數",
+              "sql_type": "DECIMAL(6,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "attendance_status",
+              "zh_name": "出勤狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "NORMAL",
+                "LATE",
+                "EARLY_LEAVE",
+                "ABSENT",
+                "LEAVE"
+              ]
+            }
+          ]
+        },
+        "support_records": {
+          "zh_name": "支援紀錄表",
+          "module": "hr",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "支援編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "支援員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "original_store_id",
+              "zh_name": "原門市",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "support_store_id",
+              "zh_name": "支援門市",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "original_department",
+              "zh_name": "原部門",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "support_department",
+              "zh_name": "支援部門",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "support_date",
+              "zh_name": "支援日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "start_time",
+              "zh_name": "支援開始時間",
+              "sql_type": "TIME",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "end_time",
+              "zh_name": "支援結束時間",
+              "sql_type": "TIME",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "support_hours",
+              "zh_name": "支援時數",
+              "sql_type": "DECIMAL(6,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "support_status",
+              "zh_name": "支援狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "PENDING",
+                "APPROVED",
+                "COMPLETED",
+                "CANCELLED"
+              ]
+            }
+          ]
+        },
+        "salary_records": {
+          "zh_name": "薪資紀錄表",
+          "module": "hr",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "薪資編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "store_id",
+              "zh_name": "薪資歸屬門市",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "salary_year",
+              "zh_name": "薪資年度",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "salary_month",
+              "zh_name": "薪資月份",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "base_salary",
+              "zh_name": "正職底薪",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "hourly_rate",
+              "zh_name": "PT 時薪",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "total_work_hours",
+              "zh_name": "實際計薪工時",
+              "sql_type": "DECIMAL(6,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "overtime_hours",
+              "zh_name": "加班時數",
+              "sql_type": "DECIMAL(6,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "overtime_pay",
+              "zh_name": "加班費",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "attendance_bonus",
+              "zh_name": "全勤獎金",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "other_allowance",
+              "zh_name": "其他津貼",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "total_deduction",
+              "zh_name": "扣款",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "net_salary",
+              "zh_name": "實際應發薪資",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_status",
+              "zh_name": "薪資狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "DRAFT",
+                "CONFIRMED",
+                "PAID"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "production": {
+      "zh_name": "生產",
+      "tables": {
+        "products": {
+          "zh_name": "商品基本資料表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "商品編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "barcode",
+              "zh_name": "商品條碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "zh_name": "商品名稱",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "category",
+              "zh_name": "商品類別",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "unit",
+              "zh_name": "計量單位",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "storage_type",
+              "zh_name": "保存方式（常溫／冷藏／冷凍）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "AMBIENT",
+                "CHILLED",
+                "FROZEN"
+              ]
+            },
+            {
+              "name": "shelf_life_days",
+              "zh_name": "保存天數",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "selling_price",
+              "zh_name": "商品售價",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "is_active",
+              "zh_name": "是否販售",
+              "sql_type": "BOOLEAN",
+              "ts_type": "boolean",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "suppliers": {
+          "zh_name": "供應商資料表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "供應商編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "name",
+              "zh_name": "供應商名稱",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "tax_id",
+              "zh_name": "統一編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "contact_name",
+              "zh_name": "聯絡人",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "phone",
+              "zh_name": "聯絡電話",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "address",
+              "zh_name": "供應商地址",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "payment_terms",
+              "zh_name": "付款條件",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "supplier_status",
+              "zh_name": "合作狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "ACTIVE",
+                "SUSPENDED",
+                "TERMINATED"
+              ]
+            }
+          ]
+        },
+        "product_batches": {
+          "zh_name": "商品批號資料表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "product_id",
+              "zh_name": "商品編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "products.id"
+            },
+            {
+              "name": "supplier_id",
+              "zh_name": "供應商編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "suppliers.id"
+            },
+            {
+              "name": "batch_number",
+              "zh_name": "供應商批次號碼",
+              "sql_type": "VARCHAR(128)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "manufacture_date",
+              "zh_name": "製造日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "expiry_date",
+              "zh_name": "有效期限",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            },
+            {
+              "name": "unit_cost",
+              "zh_name": "批次單位成本",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "purchase_orders": {
+          "zh_name": "採購訂單主表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "採購單號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "supplier_id",
+              "zh_name": "供應商編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "suppliers.id"
+            },
+            {
+              "name": "store_id",
+              "zh_name": "收貨門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "採購經辦員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "order_date",
+              "zh_name": "訂購日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "expected_delivery_date",
+              "zh_name": "預計到貨日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "total_amount",
+              "zh_name": "採購總金額",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "order_status",
+              "zh_name": "採購狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "DRAFT",
+                "SUBMITTED",
+                "APPROVED",
+                "PARTIALLY_RECEIVED",
+                "RECEIVED",
+                "CANCELLED"
+              ]
+            }
+          ]
+        },
+        "purchase_order_items": {
+          "zh_name": "採購訂單明細表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "採購明細編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "purchase_order_id",
+              "zh_name": "採購單號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "purchase_orders.id"
+            },
+            {
+              "name": "product_id",
+              "zh_name": "商品編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "products.id"
+            },
+            {
+              "name": "ordered_qty",
+              "zh_name": "訂購數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "unit_cost",
+              "zh_name": "採購單價",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "subtotal_amount",
+              "zh_name": "明細小計",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "receiving_records": {
+          "zh_name": "進貨驗收紀錄表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "驗收紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "purchase_order_item_id",
+              "zh_name": "採購明細編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "purchase_order_items.id"
+            },
+            {
+              "name": "batch_id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "product_batches.id"
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "驗收員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "received_at",
+              "zh_name": "實際到貨時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "received_qty",
+              "zh_name": "到貨數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "accepted_qty",
+              "zh_name": "驗收合格數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "rejected_qty",
+              "zh_name": "驗收不合格數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "inspection_status",
+              "zh_name": "驗收狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "PASSED",
+                "PARTIAL_PASS",
+                "REJECTED"
+              ]
+            },
+            {
+              "name": "rejection_reason",
+              "zh_name": "不合格原因",
+              "sql_type": "TEXT",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "inventory": {
+          "zh_name": "門市庫存資料表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "庫存編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "batch_id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "product_batches.id"
+            },
+            {
+              "name": "storage_location",
+              "zh_name": "存放位置（倉庫／賣場）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "WAREHOUSE",
+                "SALES_FLOOR"
+              ]
+            },
+            {
+              "name": "quantity",
+              "zh_name": "現有庫存數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "updated_at",
+              "zh_name": "最後更新時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "replenishment_records": {
+          "zh_name": "門市補貨紀錄表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "補貨紀錄編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "batch_id",
+              "zh_name": "批號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "product_batches.id"
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "補貨員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "source_location",
+              "zh_name": "來源位置（倉庫）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "WAREHOUSE",
+                "SALES_FLOOR"
+              ]
+            },
+            {
+              "name": "destination_location",
+              "zh_name": "補貨位置（賣場）",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "SALES_FLOOR",
+                "WAREHOUSE"
+              ]
+            },
+            {
+              "name": "replenishment_qty",
+              "zh_name": "補貨數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "replenished_at",
+              "zh_name": "補貨時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            }
+          ]
+        },
+        "stock_counts": {
+          "zh_name": "庫存盤點主表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "盤點單號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "store_id",
+              "zh_name": "門市編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "external_ref": "stores.id"
+            },
+            {
+              "name": "employee_id",
+              "zh_name": "盤點負責員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "count_date",
+              "zh_name": "盤點日期",
+              "sql_type": "DATE",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "count_status",
+              "zh_name": "盤點狀態",
+              "sql_type": "VARCHAR(32)",
+              "ts_type": "enum",
+              "primary_key": false,
+              "nullable": false,
+              "enum_values": [
+                "IN_PROGRESS",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "CANCELLED"
+              ]
+            },
+            {
+              "name": "approved_by",
+              "zh_name": "覆核員工編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true,
+              "foreign_key": "employees.id"
+            },
+            {
+              "name": "approved_at",
+              "zh_name": "覆核時間",
+              "sql_type": "TIMESTAMP",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        },
+        "stock_count_items": {
+          "zh_name": "庫存盤點明細表",
+          "module": "production",
+          "columns": [
+            {
+              "name": "id",
+              "zh_name": "盤點明細編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": true,
+              "nullable": false
+            },
+            {
+              "name": "stock_count_id",
+              "zh_name": "盤點單號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "stock_counts.id"
+            },
+            {
+              "name": "inventory_id",
+              "zh_name": "庫存編號",
+              "sql_type": "VARCHAR(64)",
+              "ts_type": "string",
+              "primary_key": false,
+              "nullable": false,
+              "foreign_key": "inventory.id"
+            },
+            {
+              "name": "book_qty",
+              "zh_name": "帳面庫存數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "actual_qty",
+              "zh_name": "實際盤點數量",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "difference_qty",
+              "zh_name": "盤盈虧數量（實際減帳面）",
+              "sql_type": "INTEGER",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": false
+            },
+            {
+              "name": "difference_reason",
+              "zh_name": "盤盈虧原因",
+              "sql_type": "DECIMAL(12,2)",
+              "ts_type": "number",
+              "primary_key": false,
+              "nullable": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}
