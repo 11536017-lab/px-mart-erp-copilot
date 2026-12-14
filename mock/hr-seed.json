@@ -1,0 +1,196 @@
+{
+  "employees": [
+    {
+      "id": "EMP-HR-001",
+      "store_id": "STORE-TPE-001",
+      "name": "林佳穎",
+      "employee_type": "FULL_TIME",
+      "department": "生鮮部",
+      "phone": "0912-345-678",
+      "hire_date": "2023-03-15",
+      "employment_status": "ACTIVE",
+      "skills": "生鮮分切、HACCP 食品安全管理、惜食光即期檢核、收銀機操作"
+    },
+    {
+      "id": "EMP-HR-002",
+      "store_id": "STORE-TPE-001",
+      "name": "陳冠宇",
+      "employee_type": "PART_TIME",
+      "department": "收銀服務部",
+      "phone": "0928-654-321",
+      "hire_date": "2024-07-01",
+      "employment_status": "ACTIVE",
+      "skills": "POS 收銀結帳、PX Pay 操作、小時達揀貨打包"
+    },
+    {
+      "id": "EMP-HR-003",
+      "store_id": "STORE-TPE-002",
+      "name": "張雅婷",
+      "employee_type": "FULL_TIME",
+      "department": "乾貨理貨部",
+      "phone": "0935-778-990",
+      "hire_date": "2022-11-10",
+      "employment_status": "ON_LEAVE",
+      "skills": "貨架陳列、FEFO 補貨管理、庫存盤點"
+    },
+    {
+      "id": "EMP-HR-004",
+      "store_id": "STORE-TPE-002",
+      "name": "黃志明",
+      "employee_type": "PART_TIME",
+      "department": "烘焙麵包部",
+      "phone": "0963-112-233",
+      "hire_date": "2023-09-20",
+      "employment_status": "RESIGNED",
+      "skills": "全聯阪急麵包烘焙、即期品貼標"
+    }
+  ],
+  "work_schedules": [
+    {
+      "id": "SCH-202612-001",
+      "employee_id": "EMP-HR-001",
+      "store_id": "STORE-TPE-001",
+      "work_date": "2026-12-10",
+      "shift_type": "MORNING",
+      "start_time": "07:00:00",
+      "end_time": "16:00:00",
+      "department": "生鮮部"
+    },
+    {
+      "id": "SCH-202612-002",
+      "employee_id": "EMP-HR-001",
+      "store_id": "STORE-TPE-001",
+      "work_date": "2026-12-11",
+      "shift_type": "MORNING",
+      "start_time": "07:00:00",
+      "end_time": "16:00:00",
+      "department": "生鮮部"
+    },
+    {
+      "id": "SCH-202612-003",
+      "employee_id": "EMP-HR-002",
+      "store_id": "STORE-TPE-001",
+      "work_date": "2026-12-10",
+      "shift_type": "EVENING",
+      "start_time": "17:00:00",
+      "end_time": "22:00:00",
+      "department": "收銀服務部"
+    },
+    {
+      "id": "SCH-202612-004",
+      "employee_id": "EMP-HR-002",
+      "store_id": "STORE-TPE-001",
+      "work_date": "2026-12-12",
+      "shift_type": "EVENING",
+      "start_time": "17:00:00",
+      "end_time": "22:00:00",
+      "department": "收銀服務部"
+    }
+  ],
+  "attendance_records": [
+    {
+      "id": "ATT-202612-001",
+      "employee_id": "EMP-HR-001",
+      "schedule_id": "SCH-202612-001",
+      "clock_in": "2026-12-10 06:58:00",
+      "clock_out": "2026-12-10 18:00:00",
+      "actual_work_hours": 10.0,
+      "overtime_hours": 2.0,
+      "attendance_status": "NORMAL"
+    },
+    {
+      "id": "ATT-202612-002",
+      "employee_id": "EMP-HR-001",
+      "schedule_id": "SCH-202612-002",
+      "clock_in": "2026-12-11 07:00:00",
+      "clock_out": "2026-12-11 16:00:00",
+      "actual_work_hours": 8.0,
+      "overtime_hours": 0.0,
+      "attendance_status": "NORMAL"
+    },
+    {
+      "id": "ATT-202612-003",
+      "employee_id": "EMP-HR-002",
+      "schedule_id": "SCH-202612-003",
+      "clock_in": "2026-12-10 17:12:00",
+      "clock_out": "2026-12-10 22:12:00",
+      "actual_work_hours": 5.0,
+      "overtime_hours": 0.0,
+      "attendance_status": "LATE"
+    },
+    {
+      "id": "ATT-202612-004",
+      "employee_id": "EMP-HR-002",
+      "schedule_id": "SCH-202612-004",
+      "clock_in": null,
+      "clock_out": null,
+      "actual_work_hours": 0.0,
+      "overtime_hours": 0.0,
+      "attendance_status": "LEAVE"
+    }
+  ],
+  "support_records": [
+    {
+      "id": "SUP-202612-001",
+      "employee_id": "EMP-HR-001",
+      "original_store_id": "STORE-TPE-001",
+      "support_store_id": "STORE-TPE-002",
+      "original_department": "生鮮部",
+      "support_department": "生鮮部",
+      "support_date": "2026-12-13",
+      "start_time": "09:00:00",
+      "end_time": "13:00:00",
+      "support_hours": 4.0,
+      "support_status": "COMPLETED"
+    },
+    {
+      "id": "SUP-202612-002",
+      "employee_id": "EMP-HR-002",
+      "original_store_id": "STORE-TPE-001",
+      "support_store_id": "STORE-TPE-002",
+      "original_department": "收銀服務部",
+      "support_department": "小時達揀貨組",
+      "support_date": "2026-12-14",
+      "start_time": "13:00:00",
+      "end_time": "18:00:00",
+      "support_hours": 5.0,
+      "support_status": "APPROVED"
+    }
+  ],
+  "salary_records": [
+    {
+      "id": "SAL-202612-001",
+      "employee_id": "EMP-HR-001",
+      "store_id": "STORE-TPE-001",
+      "salary_year": 2026,
+      "salary_month": 12,
+      "base_salary": 36000.0,
+      "hourly_rate": null,
+      "total_work_hours": 176.0,
+      "overtime_hours": 2.0,
+      "overtime_pay": 402.0,
+      "attendance_bonus": 2000.0,
+      "other_allowance": 1500.0,
+      "total_deduction": 1680.0,
+      "net_salary": 38222.0,
+      "payment_status": "CONFIRMED"
+    },
+    {
+      "id": "SAL-202612-002",
+      "employee_id": "EMP-HR-002",
+      "store_id": "STORE-TPE-001",
+      "salary_year": 2026,
+      "salary_month": 12,
+      "base_salary": null,
+      "hourly_rate": 200.0,
+      "total_work_hours": 80.0,
+      "overtime_hours": 0.0,
+      "overtime_pay": 0.0,
+      "attendance_bonus": 0.0,
+      "other_allowance": 500.0,
+      "total_deduction": 560.0,
+      "net_salary": 15940.0,
+      "payment_status": "DRAFT"
+    }
+  ]
+}

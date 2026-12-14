@@ -1,0 +1,18 @@
+# Dependencies & Next.js build output
+node_modules/
+.next/
+out/
+build/
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Environment files
+.env
+.env*.local
+
+# Local Antigravity skill copy (remote repo already manages Skill files)
+.agents/
+
+# OS / Editor
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+:root {
+  --px-navy: #142d52;
+  --px-red: #d92332;
+  --px-bg: #f3f5f8;
+  --px-text: #243247;
+}
+
+body {
+  margin: 0;
+  font-family: "Microsoft JhengHei", system-ui, -apple-system, Arial, sans-serif;
+  background-color: var(--px-bg);
+  color: var(--px-text);
+}
